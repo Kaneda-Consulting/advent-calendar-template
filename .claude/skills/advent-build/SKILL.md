@@ -61,6 +61,8 @@ Follow `playbook/research-playbook.md` steps 0–6 and `playbook/contact-guide.m
 
 Start research subagents on Opus (pass `model: "opus"` on each Agent call). If that model isn't available, tell the user and ask before falling back to a smaller one. Each subagent prompt must repeat: write findings to `research/`, never include lead names or details in the reply, and obey the search budget.
 
+**Door mix.** Follow the intake's mix as closely as the pool honestly allows and shift a few doors between offers when a candidate pool is thin, without asking. Report the shifts in the summary. Only stop and ask if an offer would get zero doors or end up off the requested number by more than half.
+
 **Shortfall rule.** The calendar needs exactly 25 doors; there is no "fewer doors" option (`seal.py` requires 25). If the pool can't honestly fill them:
 1. Run one more round with **new angles** (different sources and offers), if the search budget allows.
 2. If still short, relax **only the signal age** (up to about 120 days) for the best remaining candidates. Do not relax the named-contact gate, the skip list, or the 1-in-4 limit on "likely" contacts. Spend a pass finding second sources for "likely" contacts instead.
