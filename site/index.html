@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#14264a">
+  <title>Lead Advent Calendar</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛄</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <main>
+    <header>
+      <p id="brand" class="brand" hidden></p>
+      <h1>Lead Advent Calendar</h1>
+      <p id="subtitle">One fresh lead a day, Dec 1–25.</p>
+    </header>
+
+    <p id="message" class="message" role="status" hidden></p>
+
+    <ol id="calendar" class="calendar" aria-label="Advent calendar doors"></ol>
+
+    <p class="tools"><button type="button" id="export">Export feedback</button></p>
+
+    <p class="fineprint" id="fineprint">
+      The locks are a “no peeking” treat, not security.
+    </p>
+
+    <p class="fineprint credit" id="credit">
+      Built courtesy of <a href="https://www.kanedaconsulting.com" target="_blank" rel="noopener">Kaneda Consulting</a>.
+    </p>
+  </main>
+
+  <!-- Snowy hill with snowmen -->
+  <div class="scene" aria-hidden="true">
+    <svg class="hill" viewBox="0 0 1200 160" preserveAspectRatio="none">
+      <path d="M0 70 Q200 10 420 60 T860 50 T1200 40 V160 H0Z" fill="#f4f8ff"/>
+      <path d="M0 110 Q300 60 600 105 T1200 90 V160 H0Z" fill="#e3edfb"/>
+    </svg>
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <g id="snowman">
+          <ellipse cx="50" cy="150" rx="34" ry="6" fill="#0002"/>
+          <circle cx="50" cy="118" r="32" fill="#fff"/>
+          <circle cx="50" cy="70" r="23" fill="#fff"/>
+          <circle cx="50" cy="35" r="16" fill="#fff"/>
+          <rect x="34" y="10" width="32" height="8" rx="2" fill="#2b2b3a"/>
+          <rect x="39" y="-8" width="22" height="20" rx="3" fill="#2b2b3a"/>
+          <rect x="39" y="2" width="22" height="5" fill="#c8323c"/>
+          <circle cx="45" cy="32" r="2" fill="#222"/><circle cx="55" cy="32" r="2" fill="#222"/>
+          <path d="M50 37 L66 41 L50 43Z" fill="#f08a24"/>
+          <path d="M42 42 Q50 49 58 42" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M30 52 Q50 64 70 52 L70 60 Q50 72 30 60Z" fill="#c8323c"/>
+          <rect x="62" y="58" width="9" height="26" rx="4" fill="#c8323c"/>
+          <circle cx="50" cy="82" r="2.6" fill="#222"/><circle cx="50" cy="100" r="2.6" fill="#222"/><circle cx="50" cy="118" r="2.6" fill="#222"/>
+          <path d="M28 72 L6 56 M10 59 L4 50 M10 59 L2 60" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M72 72 L94 58 M90 60 L96 51 M90 60 L98 62" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </g>
+      </defs>
+    </svg>
+    <svg class="snowman s1" viewBox="-5 -10 110 165"><use href="#snowman"/></svg>
+    <svg class="snowman s2" viewBox="-5 -10 110 165"><use href="#snowman"/></svg>
+  </div>
+
+  <!-- Dossier: filled in by app.js (plain text only) -->
+  <dialog id="dossier" aria-labelledby="dossier-title">
+    <button class="close" id="dossier-close" aria-label="Close">×</button>
+    <article id="dossier-content"></article>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="dev.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

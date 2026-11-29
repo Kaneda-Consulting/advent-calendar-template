@@ -1,0 +1,94 @@
+# Lead Advent Calendar
+
+One researched outreach lead per day, Dec 1–25, behind the doors of an advent calendar. You answer an intake form, Claude researches your leads, and you get a calendar page you can run on your own computer or put on any static host. When a lead gets a bad rating, Claude swaps similar unopened doors for better ones.
+
+It's built for one person (you). There are no accounts, no tracking, and no server you have to run.
+
+## What you need
+
+- [Claude Code](https://claude.com/claude-code) with web search available (the research step searches the web)
+- Python 3.8 or newer (already on most Macs and Linux machines)
+- About 30 minutes of attention. The research itself uses a fair amount of Claude usage, so run it when you have capacity.
+
+## Quick start
+
+1. Clone this repo and open it in Claude Code.
+2. Run `/advent-build`. It walks you through the intake questions, or run `/advent-build my-answers.md` if you already filled in a copy of `intake/template.md`.
+3. Claude researches, checks quality, seals 25 doors, designs your theme from your answers to the "Make it yours" questions, and builds the site into `dist/`.
+4. Start it: `python3 scripts/serve.py`, then open <http://localhost:8765>. Or upload `dist/` to a static host (see "Deploying").
+5. Open a door each day. Rate each lead on the form under its dossier.
+6. When a lead is a bad fit, run `/advent-update` to swap similar unopened doors.
+
+> Claude never shows you the leads in chat. The surprise is the point. Open the doors on the calendar.
+
+### Doing it by hand (no skills)
+
+```
+cp intake/template.md intake/me.md          # fill it in
+# follow playbook/research-playbook.md to write research/plain.json (format: docs/leads-format.md)
+python3 scripts/seal.py research/plain.json --check
+python3 scripts/seal.py research/plain.json
+python3 scripts/build.py
+python3 scripts/serve.py
+```
+
+To try the calendar with fake leads first: `python3 scripts/make-sample.py && python3 scripts/build.py --sample && python3 scripts/serve.py`, then open `http://localhost:8765/?now=2026-12-10`.
+
+## Where your feedback is saved (localStorage)
+
+When you rate a lead, the page saves your rating, notes, status and channel **in your browser's localStorage**. localStorage is a small storage area every browser gives each website. What that means for you:
+
+- **It stays on that device and in that browser.** Nothing is sent anywhere unless you set `FEEDBACK_URL` in `site/config.js`.
+- **It belongs to one web address.** Ratings you save at `http://localhost:8765` are separate from ratings saved at `https://my-calendar.example.com`, and from the same page on your phone.
+- **It can disappear.** Clearing site data or history, using a private/incognito window, or switching browsers means a fresh, empty calendar. Some browsers also clear storage for sites you haven't visited in a while.
+- **It isn't encrypted.** Anyone who can use that browser profile can read it. Don't put anything in the "why" box you wouldn't want on a shared computer.
+- **It's keyed to each lead.** If a lead is swapped out, the new lead starts with a blank form.
+
+So **export now and then**: the **Export feedback** button under the calendar downloads `feedback.json`. That file is also what `/advent-update` reads. If you run the local server (`FEEDBACK_URL: "/feedback"` in `site/config.js`), it writes `feedback.json` into the project folder for you, with no export step.
+
+### Want it to sync across devices?
+
+Two options:
+
+1. **Google Sheet + Apps Script (what the original used).** A free script under your Google account receives each rating and adds a row to your Sheet. About 10 minutes to set up. Full steps: [`docs/google-sheets-sync.md`](docs/google-sheets-sync.md). Quick version:
+   1. Create a Sheet, then **Extensions → Apps Script**, paste in `apps-script/Code.gs`, and run `setup` once.
+   2. Add a Script Property named `secret` with a long random value.
+   3. **Deploy → New deployment → Web app**, Execute as **Me**, access **Anyone**. Copy the `/exec` URL.
+   4. Put the URL in `FEEDBACK_URL` and the secret in `FEEDBACK_SECRET` in `site/config.js`, then rebuild.
+   5. To update leads, download the Sheet's `Latest` tab as CSV and hand it to `/advent-update`.
+2. **Your own backend database.** Point `FEEDBACK_URL` at any endpoint that accepts the same POST (Supabase, Firebase, your own server). The request and reply format is at the bottom of the Sheets doc, and the fields are in [`docs/feedback-format.md`](docs/feedback-format.md).
+
+The secret in `config.js` is visible to anyone who can open your deployed page, so it only stops drive-by spam.
+
+## Deploying
+
+`dist/` is a plain static site: `index.html`, `app.js`, `style.css`, `config.js`, `leads.sealed`. Any static host works (Cloudflare Pages, Netlify, an S3 bucket). Avoid GitHub Pages unless the repo is private; see below. Upload the folder, or point the host at `python3 scripts/build.py` with output directory `dist`.
+
+Be aware before you deploy:
+
+- **The door lock is a "no peeking" treat, not security.** Doors unlock by date in the browser, and the sealed file is downloaded by the page. Anyone who can open your page and knows how can read every lead. Keep the address private, and use your host's password or access feature if you want more than that.
+- **Don't push your leads to a public repo.** `leads/`, `research/`, `dist/`, `intake/` (except the template) and `feedback.json` are git-ignored on purpose. If you publish the built site through a public repository (for example GitHub Pages), your leads are published too. Use drag-and-drop hosting or a private repo.
+- Set `TIMEZONE` in `site/config.js` (for example `"America/New_York"`) if doors should unlock at midnight in a specific zone. Left empty, it uses the device's time zone.
+
+## Privacy and outreach rules
+
+The research uses only public information and never logs into or scrapes sites like LinkedIn. You are still the sender: follow the laws that apply to your outreach (for example CAN-SPAM in the US, GDPR/PECR in Europe and the UK, CASL in Canada). Contacts are suggestions to verify before you write, not permission to email.
+
+## What's in the repo
+
+| Path | What it is |
+| --- | --- |
+| `.claude/skills/` | `/advent-build` and `/advent-update` |
+| `CLAUDE.md` | Rules Claude follows here, including keeping the surprise |
+| `playbook/` | How leads are researched, scored, and chosen; who to contact |
+| `intake/template.md` | The intake questions |
+| `scripts/` | `seal.py` (order + seal), `build.py` (make `dist/`), `serve.py` (run locally, save feedback), `make-sample.py` (fake leads), `unseal.py` (recovery only) |
+| `site/` | The calendar page; `config.js` holds your settings, `theme.css` holds your look |
+| `apps-script/` | Optional Google Sheet feedback collector |
+| `docs/` | Leads format, feedback format, theming, Sheets setup |
+
+Your own files (`intake/<you>.md`, `research/`, `leads/`, `dist/`, `feedback.json`) are created on your machine and never committed.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

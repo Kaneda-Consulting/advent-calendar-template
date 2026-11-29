@@ -1,0 +1,10 @@
+# Everything personal stays on your machine. This repo is public, so never commit these.
+intake/*
+!intake/template.md
+leads/
+research/
+dist/
+*.plain.json
+feedback*.json
+.env
+.DS_Store
