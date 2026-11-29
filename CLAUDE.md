@@ -16,7 +16,7 @@ This is a public template. Never commit or push: `intake/*` (except `template.md
 ## How the work flows
 
 1. Intake: `intake/template.md` → the user's answers in `intake/<name>.md`, plus an "Assumptions" section for defaults you chose.
-2. Research: follow `playbook/research-playbook.md` steps 0–6 and `playbook/contact-guide.md`. Needs web search. Never log into or scrape LinkedIn. Never invent emails.
+2. Research: use Opus (research quality depends on it), work in phases and save progress to `research/progress.json` (counts only) so a stopped run resumes. Searches are capped per session: give subagents small budgets and stop on a limit error. Follow `playbook/research-playbook.md` steps 0–6 and `playbook/contact-guide.md`. Needs web search. Never log into or scrape LinkedIn. Never invent emails.
 3. Seal: write plaintext to `research/plain.json` (format in `docs/leads-format.md`), run `python3 scripts/seal.py research/plain.json --check`, then without `--check`.
 4. Theme: turn intake questions 33–34 into `site/theme.css` (see `docs/theme.md`). Write something that fits their answer, don't pick from presets.
 5. Build: set `YEAR`, `TIMEZONE` and `COMPANY` (the business name from intake question 3; leave empty if they gave none) in `site/config.js`, then `python3 scripts/build.py`. Run locally with `python3 scripts/serve.py`, or deploy `dist/` to any static host.

@@ -8,12 +8,14 @@ It's built for one person (you). There are no accounts, no tracking, and no serv
 
 - [Claude Code](https://claude.com/claude-code) with web search available (the research step searches the web)
 - Python 3.8 or newer (already on most Macs and Linux machines)
+- **Use Opus, not Sonnet.** Research quality depends heavily on the model. In our testing, Sonnet found thin pools (mostly unconfirmed contacts, clustered sources, weak signals) and burned through search limits trying to compensate, while Opus found usable leads on the first pass. Switch with `/model` in Claude Code before you run `/advent-build`. Opus uses more of your plan, so run it when you have capacity.
+- A higher web-search limit. A full build takes roughly 300–500 searches and Claude Code caps searches per session, so start it with `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION=600 claude`. If you hit the cap, restart that way and re-run `/advent-build`: your progress is saved and it resumes.
 - About 30 minutes of attention. The research itself uses a fair amount of Claude usage, so run it when you have capacity.
 
 ## Quick start
 
 1. Clone this repo and open it in Claude Code.
-2. Run `/advent-build`. It walks you through the intake questions, or run `/advent-build my-answers.md` if you already filled in a copy of `intake/template.md`.
+2. Make sure you're on Opus (`/model`), then run `/advent-build`. It walks you through the intake questions, or run `/advent-build my-answers.md` if you already filled in a copy of `intake/template.md`.
 3. Claude researches, checks quality, seals 25 doors, designs your theme from your answers to the "Make it yours" questions, and builds the site into `dist/`.
 4. Start it: `python3 scripts/serve.py`, then open <http://localhost:8765>. Or upload `dist/` to a static host (see "Deploying").
 5. Open a door each day. Rate each lead on the form under its dossier.

@@ -43,7 +43,7 @@ For each suggested backup, verify it is still good before using it. Do it in a s
 - Is the primary contact still in role?
 - Does it still pass the gates in `playbook/research-playbook.md` step 2 and the skip list in the user's intake file?
 
-If one fails, use the next-best backup from the plan's list. If the backups run out, run a small research pass for replacements following `playbook/research-playbook.md` steps 1–5 in subagents. A subagent writes the winners into `backups` in `research/plain.json` (never the main conversation) and replies with a count. Re-run `plan` to get fresh numbers.
+Each subagent should use at most about 10 searches and stop immediately if a search is refused for a limit (Claude Code caps searches per session; the user can restart with `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION=600 claude`). If one fails, use the next-best backup from the plan's list. If the backups run out, run a small research pass for replacements following `playbook/research-playbook.md` steps 1–5 in subagents. A subagent writes the winners into `backups` in `research/plain.json` (never the main conversation) and replies with a count. Re-run `plan` to get fresh numbers.
 
 ## Step 4: Apply, reseal, rebuild
 
