@@ -21,18 +21,15 @@ It's built for one person (you). There are no accounts, no tracking, and no serv
 
 > Claude never shows you the leads in chat. The surprise is the point. Open the doors on the calendar.
 
-### Doing it by hand (no skills)
+### Preview with fake leads
+
+To see how the calendar looks and feels before you build your own, use made-up leads (nothing real, so nothing is spoiled):
 
 ```
-cp intake/template.md intake/me.md          # fill it in
-# follow playbook/research-playbook.md to write research/plain.json (format: docs/leads-format.md)
-python3 scripts/seal.py research/plain.json --check
-python3 scripts/seal.py research/plain.json
-python3 scripts/build.py
-python3 scripts/serve.py
+python3 scripts/make-sample.py && python3 scripts/build.py --sample && python3 scripts/serve.py
 ```
 
-To try the calendar with fake leads first: `python3 scripts/make-sample.py && python3 scripts/build.py --sample && python3 scripts/serve.py`, then open `http://localhost:8765/?now=2026-12-10`.
+Then open `http://localhost:8765/?now=2026-12-10`.
 
 ## Where your feedback is saved (localStorage)
 
