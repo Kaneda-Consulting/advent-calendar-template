@@ -1,5 +1,7 @@
 # Lead Advent Calendar
 
+![The Lead Advent Calendar: a snowy page with 25 locked doors, one for each day of December](docs/images/calendar.png)
+
 One researched outreach lead per day, Dec 1–25, behind the doors of an advent calendar. You answer an intake form, Claude researches your leads, and you get a calendar page you can run on your own computer or put on any static host. When a lead gets a bad rating, Claude swaps similar unopened doors for better ones.
 
 It's built for one person (you). There are no accounts, no tracking, and no server you have to run.
