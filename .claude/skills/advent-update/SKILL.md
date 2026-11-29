@@ -1,13 +1,13 @@
 ---
 name: advent-update
-description: Update the user's advent calendar after bad ratings. Reads their feedback export, swaps similar unopened doors for better backups, reseals, and rebuilds. Use only when the user runs /advent-update.
+description: Update the user's advent calendar after bad ratings. Reads their feedback export, then for similar unopened doors either keeps the lead and rewrites the angle (when the need was unclear) or swaps in a better backup, reseals, and rebuilds. Use only when the user runs /advent-update.
 argument-hint: "[path to feedback.json or a Sheet CSV]"
 disable-model-invocation: true
 ---
 
 # /advent-update
 
-Swap out unopened doors that look like a lead the user just rated badly. Doors they've already opened are never touched.
+Fix unopened doors that look like a lead the user just rated badly: **reframe** the pitch when the lead is fine but the need was assumed, or **swap** in a backup when the lead was the wrong kind. Doors they've already opened are never touched.
 
 ## Rules that never bend
 
@@ -33,9 +33,25 @@ Run `python3 scripts/swaps.py plan <feedback file>`. Optionally `--today YYYY-MM
 - which **unopened** doors share two or more of those tags;
 - numbered backups (tier, score, tags), with a suggested pairing.
 
-A door counts as opened once its date has passed (or is today). Ratings of 3 or higher never change anything. If there are no ratings of 1–2, tell the user nothing needs swapping and stop.
+A door counts as opened once its date has passed (or is today). Ratings of 3 or higher never change anything. If there are no ratings of 1–2, tell the user nothing needs changing and stop.
 
-## Step 3: Check the replacements
+## Step 3: Reframe or swap?
+
+Ratings of 1–2 can mean two different things, so decide per flagged unopened door, using the user's notes on the low-rated door(s) behind it:
+
+- **Reframe** (keep the lead, change the approach) when the notes say the need was unclear, assumed, or unproven, for example "no clear need for AI", **and** the flagged company otherwise fits: right size and sector, can plausibly afford the offer, has a named reachable contact, and passes the gates in `playbook/research-playbook.md` step 2 and the skip list. The company isn't the problem; the pitch assumed a need. The aim is to learn their need, not claim it.
+- **Swap** when the notes say the company is the wrong kind of lead (can't afford it, wrong size or sector, unreachable, a competitor, an instant no), when no reason was given, or when the fit check below fails.
+- Mixed or unsure: swap. Never reframe a door that has been opened.
+
+Then:
+
+1. **Fit check.** For the doors you're considering reframing, run a read-only subagent that reads them from `research/plain.json` by day and replies per day with **PASS** or **FAIL + a one-line, name-free reason**. Any FAIL goes to the swap list. (No searches unless a fact is in doubt; at most about 5 per door.)
+2. **Log them.** `python3 scripts/swaps.py reframe --day N [--day M ...]` for the PASS days. It checks each is still unopened, saves `research/plain.json.bak`, and logs a reframe.
+3. **Rewrite.** One subagent rewrites those doors in `research/plain.json` (never the main conversation) following `docs/reframe-rules.md`, then replies "REFRAMED n" and nothing else.
+
+Only the swap list continues to Step 4.
+
+## Step 4: Check the replacements (swaps only)
 
 For each suggested backup, verify it is still good before using it. Do it in a subagent that reads that backup from `research/plain.json` (by its number in the plan) and reports only **PASS** or **FAIL + a one-line, name-free reason**:
 
@@ -45,19 +61,21 @@ For each suggested backup, verify it is still good before using it. Do it in a s
 
 Each subagent should use at most about 10 searches and stop immediately if a search is refused for a limit (Claude Code caps searches per session; the user can restart with `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION=600 claude`). If one fails, use the next-best backup from the plan's list. If the backups run out, run a small research pass for replacements following `playbook/research-playbook.md` steps 1–5 in subagents. A subagent writes the winners into `backups` in `research/plain.json` (never the main conversation) and replies with a count. Re-run `plan` to get fresh numbers.
 
-## Step 4: Apply, reseal, rebuild
+## Step 5: Apply, reseal, rebuild
+
+Reframed doors were already written in Step 3. For the swap list (skip if it's empty):
 
 1. `python3 scripts/swaps.py apply --swap DAY:BACKUP [--swap ...]`. It keeps each swapped lead's `day`, logs the swap, and saves `research/plain.json.bak`.
-2. `python3 scripts/seal.py research/plain.json --check`, then `python3 scripts/seal.py research/plain.json`. Every lead keeps its `day`, so nothing else moves.
+2. Reseal (always, if anything was reframed or swapped): `python3 scripts/seal.py research/plain.json --check`, then `python3 scripts/seal.py research/plain.json`. Every lead keeps its `day`, so nothing else moves.
 3. `python3 scripts/build.py`.
-4. Add a counts-only note to the user's intake file (for example: "Dec 14: 1 low rating, 2 swaps").
+4. Add a counts-only note to the user's intake file (for example: "Dec 14: 2 low ratings, 3 reframed, 1 swapped").
 
-## Step 5: Report
+## Step 6: Report
 
-Say, with counts and day numbers only: how many doors were rated low, which days were swapped, how many backups are left, and any that failed verification (name-free reason).
+Say, with counts and day numbers only: how many doors were rated low, which days were reframed and which were swapped, how many backups are left, and any that failed verification (name-free reason).
 
 Then tell them how to get it live:
 
 - Running locally: refresh the page. It loads the leads file fresh each time a door is opened.
 - Deployed: upload the new `dist/` to the host.
-- Swapped doors start with a blank feedback form (ratings follow the lead, not the day). Doors already opened keep their ratings.
+- Reframed doors keep their lead (same `id`) with a new angle; swapped doors start with a blank feedback form (ratings follow the lead, not the day). Doors already opened keep their ratings.

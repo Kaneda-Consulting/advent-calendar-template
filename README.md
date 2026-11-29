@@ -19,7 +19,7 @@ It's built for one person (you). There are no accounts, no tracking, and no serv
 3. Claude researches, checks quality, seals 25 doors, designs your theme from your answers to the "Make it yours" questions, and builds the site into `dist/`.
 4. Start it: `python3 scripts/serve.py`, then open <http://localhost:8765>. Or upload `dist/` to a static host (see "Deploying").
 5. Open a door each day. Rate each lead on the form under its dossier.
-6. When a lead is a bad fit, run `/advent-update` to swap similar unopened doors.
+6. When a lead is a bad fit, run `/advent-update`. To change the approach on one door you've already opened, run `/advent-reframe 12` (the door number). For similar unopened doors it either swaps in a better backup, or, if the problem was an unclear need rather than the company, keeps the lead and rewrites the pitch as a discovery approach.
 
 > Claude never shows you the leads in chat. The surprise is the point. Open the doors on the calendar.
 
@@ -78,7 +78,7 @@ The research uses only public information and never logs into or scrapes sites l
 
 | Path | What it is |
 | --- | --- |
-| `.claude/skills/` | `/advent-build` and `/advent-update` |
+| `.claude/skills/` | `/advent-build`, `/advent-update`, and `/advent-reframe` |
 | `CLAUDE.md` | Rules Claude follows here, including keeping the surprise |
 | `playbook/` | How leads are researched, scored, and chosen; who to contact |
 | `intake/template.md` | The intake questions |

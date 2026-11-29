@@ -20,7 +20,7 @@ This is a public template. Never commit or push: `intake/*` (except `template.md
 3. Seal: write plaintext to `research/plain.json` (format in `docs/leads-format.md`), run `python3 scripts/seal.py research/plain.json --check`, then without `--check`.
 4. Theme: turn intake questions 33–34 into `site/theme.css` (see `docs/theme.md`). Write something that fits their answer, don't pick from presets.
 5. Build: set `YEAR`, `TIMEZONE` and `COMPANY` (the business name from intake question 3; leave empty if they gave none) in `site/config.js`, then `python3 scripts/build.py`. Run locally with `python3 scripts/serve.py`, or deploy `dist/` to any static host.
-6. Updates: `/advent-update` reads `feedback.json` (or a Sheet CSV), plans swaps with `python3 scripts/swaps.py plan` (prints no lead names), applies them, reseals keeping every `day`, rebuilds. Format: `docs/feedback-format.md`.
+6. Updates: `/advent-update` reads `feedback.json` (or a Sheet CSV), plans with `python3 scripts/swaps.py plan` (prints no lead names), then reframes the pitch (`reframe`: need unclear, company fits) or swaps in a backup (`apply`), reseals keeping every `day`, rebuilds. `/advent-reframe <door>` rewrites the angle of a door that has already opened (rules in `docs/reframe-rules.md`). Format: `docs/feedback-format.md`.
 
 ## Rules for editing the site
 

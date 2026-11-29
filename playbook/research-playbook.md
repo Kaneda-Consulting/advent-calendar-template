@@ -106,7 +106,8 @@ Run `python3 scripts/seal.py <file> --check` to see the plan (no lead names), ad
 Feedback comes from `feedback.json` (see `docs/feedback-format.md`). `scripts/swaps.py plan` and `apply` do the matching below without printing lead names; `/advent-update` runs them.
 
 - Ratings of 3 or higher: no change.
-- Ratings of 1–2: read the reason, find the tags behind the miss (for example, "nonprofit + cold + policy"), and swap any **unopened** door sharing two or more of those tags with the best backup that doesn't share them.
+- Ratings of 1–2 because the need looked **unclear or assumed**, when the company otherwise fits (size, sector, budget, reachable contact): don't swap. **Reframe** unopened doors that share the miss tags: keep the lead and rewrite the angle as discovery (what's known vs. assumed, a low-commitment first ask, one observation plus one open question). The goal is to learn the need, not claim it.
+- Other ratings of 1–2 (wrong kind of lead, can't afford it, unreachable, no reason given): read the reason, find the tags behind the miss (for example, "nonprofit + cold + policy"), and swap any **unopened** door sharing two or more of those tags with the best backup that doesn't share them.
 - Never touch a door that has been opened, and keep `day` on every door so nothing moves.
 - Log every swap in `swaps_log`: date, door, out, in, reason.
 - Feedback follows `lead_id`, so a swapped-in lead starts with a clean slate.
