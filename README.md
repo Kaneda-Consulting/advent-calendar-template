@@ -63,6 +63,7 @@ The secret in `config.js` is visible to anyone who can open your deployed page, 
 
 Be aware before you deploy:
 
+- **Set `FEEDBACK_URL` to `""`** in `site/config.js` (then rebuild) unless you use Google Sheets. `"/feedback"` only works with `serve.py`; on a static host every save would show a "couldn't send" warning.
 - **The door lock is a "no peeking" treat, not security.** Doors unlock by date in the browser, and the sealed file is downloaded by the page. Anyone who can open your page and knows how can read every lead. Keep the address private, and use your host's password or access feature if you want more than that.
 - **Don't push your leads to a public repo.** `leads/`, `research/`, `dist/`, `intake/` (except the template) and `feedback.json` are git-ignored on purpose. If you publish the built site through a public repository (for example GitHub Pages), your leads are published too. Use drag-and-drop hosting or a private repo.
 - Set `TIMEZONE` in `site/config.js` (for example `"America/New_York"`) if doors should unlock at midnight in a specific zone. Left empty, it uses the device's time zone.
@@ -79,7 +80,7 @@ The research uses only public information and never logs into or scrapes sites l
 | `CLAUDE.md` | Rules Claude follows here, including keeping the surprise |
 | `playbook/` | How leads are researched, scored, and chosen; who to contact |
 | `intake/template.md` | The intake questions |
-| `scripts/` | `seal.py` (order + seal), `build.py` (make `dist/`), `serve.py` (run locally, save feedback), `make-sample.py` (fake leads), `unseal.py` (recovery only) |
+| `scripts/` | `seal.py` (order + seal), `build.py` (make `dist/`), `serve.py` (run locally, save feedback), `swaps.py` (plan and apply swaps without showing lead names), `make-sample.py` (fake leads), `unseal.py` (recovery only) |
 | `site/` | The calendar page; `config.js` holds your settings, `theme.css` holds your look |
 | `apps-script/` | Optional Google Sheet feedback collector |
 | `docs/` | Leads format, feedback format, theming, Sheets setup |

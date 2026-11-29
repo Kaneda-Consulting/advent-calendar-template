@@ -103,7 +103,7 @@ Run `python3 scripts/seal.py <file> --check` to see the plan (no lead names), ad
 
 ## 8. Feedback and swaps
 
-Feedback comes from `feedback.json` (see `docs/feedback-format.md`).
+Feedback comes from `feedback.json` (see `docs/feedback-format.md`). `scripts/swaps.py plan` and `apply` do the matching below without printing lead names; `/advent-update` runs them.
 
 - Ratings of 3 or higher: no change.
 - Ratings of 1–2: read the reason, find the tags behind the miss (for example, "nonprofit + cold + policy"), and swap any **unopened** door sharing two or more of those tags with the best backup that doesn't share them.

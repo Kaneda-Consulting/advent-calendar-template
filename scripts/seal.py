@@ -18,7 +18,8 @@ Input (fields are described in docs/leads-format.md):
   "backups": [ ... ], "notes": [ ... ], "swaps_log": [ ... ]
 }
 Tier: easy = warm or small owner-run; large = ~200+ staff or big institutions; other = startups, small cold.
-If every lead already has a "day" (1-25), that order is kept as is (use this when resealing after a swap).
+If every lead already has a "day" (1-25), that order is kept as is. Sealing writes the assigned days back into
+the plaintext file, so resealing after a swap never moves a door. Mixed (some days, some not) is an error.
 """
 import sys, json, base64, gzip, hashlib, datetime, random, os
 
@@ -79,8 +80,12 @@ def main():
     for l in leads:
         miss = [f for f in REQUIRED if f not in l]
         assert not miss, f"{l.get('id')} missing {miss}"
-    if all("day" in l for l in leads):
+    have_day = [("day" in l) for l in leads]
+    if any(have_day) and not all(have_day):
+        sys.exit("Some leads have a \"day\" and some don't. Give every lead a day (to keep the order) or none (to re-order).")
+    if all(have_day):
         ordered = sorted(leads, key=lambda l: l["day"])
+        assert [l["day"] for l in ordered] == list(range(1, 26)), "days must be exactly 1-25"
     else:
         ordered = order(leads, year, cluster)
     assert all(ordered) and len({l["id"] for l in ordered}) == 25, "duplicate or missing ids"
@@ -91,6 +96,12 @@ def main():
     likely = sum(l["primary"].get("confidence") == "likely" for l in ordered)
     print(f"'likely' primary contacts: {likely}/25")
     if check: return
+    # Write the assigned days back into the plaintext, so later swaps and reseals keep every door in place.
+    if not all(have_day):
+        for i, l in enumerate(ordered):
+            l["day"] = i + 1
+        json.dump(data, open(src, "w"), indent=1, ensure_ascii=False)
+        print("wrote each door's day back into", src)
     out = dict(person=data.get("person", ""), sealed=datetime.date.today().isoformat(),
                method="playbook/research-playbook.md", year=year, cluster_tags=cluster,
                doors=[dict(day=i + 1, lead=l) for i, l in enumerate(ordered)],

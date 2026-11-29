@@ -12,6 +12,7 @@ window.CONFIG = {
   // Where ratings go besides this browser's localStorage:
   //   ""               nowhere (device only). Use the Export button to get a feedback.json file.
   //   "/feedback"      the local server (python3 scripts/serve.py), which writes feedback.json for you.
+  //                    Only works with serve.py. If you deploy dist/ to a host, set this to "".
   //   "https://script.google.com/macros/s/.../exec"   a Google Sheet (see docs/google-sheets-sync.md).
   FEEDBACK_URL: "",
   // Only for the Google Sheet option: a shared secret that must match the "secret" Script Property.
