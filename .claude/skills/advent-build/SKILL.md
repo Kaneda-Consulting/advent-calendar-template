@@ -21,7 +21,7 @@ Read `CLAUDE.md` first and follow it. In particular:
 
 ## Step 0: Check the setup
 
-1. `python3 --version` must be 3.8 or newer. If not, stop and say so.
+1. `python3 --version` must be 3.8 or newer (on Windows the command may be `python`; use whichever works for every script call). If not, stop and say so. Run `mkdir -p research leads` (these folders are git-ignored, so a fresh clone doesn't have them).
 2. Confirm web search works by trying one harmless search. If it isn't available, stop: the research can't run without it. Say how to enable it and end here.
 3. If `leads/leads.sealed` already exists, stop and ask before replacing it. Point to `/advent-update` as the way to change an existing calendar.
 4. Note today's date. If it is already past Dec 1 (or past Dec 25), say what that means: doors for earlier dates will already be unlocked, and past Dec 25 the calendar would be for next year. Ask what year to build for.

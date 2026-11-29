@@ -20,6 +20,8 @@ Read `CLAUDE.md` first and follow it. In particular:
 
 ## Step 1: Find the feedback and the plaintext
 
+Run `mkdir -p research` first if the folder is missing.
+
 1. **Feedback file:** use the argument if given (the path is `$ARGUMENTS`; empty means no argument). Otherwise look for `feedback.json` in the project root (written by `scripts/serve.py`). If neither exists, ask the user to either click **Export feedback** under the calendar and save the file here, or download the Sheet's `Latest` tab as CSV. Formats are in `docs/feedback-format.md`. Ratings on several devices can be merged: run the steps once per file, or combine the records first.
 2. **Plaintext:** `research/plain.json` must exist. If it doesn't but `leads/leads.sealed` does, run `python3 scripts/unseal.py leads/leads.sealed --out research/plain.json` (it writes the file and prints nothing about the leads). If neither exists, stop: the calendar has to be built first with `/advent-build`.
 

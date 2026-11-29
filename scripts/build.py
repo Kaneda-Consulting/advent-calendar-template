@@ -26,7 +26,7 @@ def main():
 
     leads = args.leads or os.path.join(ROOT, "leads", "sample.sealed" if args.sample else "leads.sealed")
     if not os.path.isfile(leads):
-        hint = "python3 scripts/make-sample.py" if args.sample else "seal your leads first (see README)"
+        hint = "python3 scripts/make-sample.py" if args.sample else "run /advent-build in Claude Code to research and seal your leads first"
         sys.exit(f"Missing {os.path.relpath(leads, ROOT)}. {hint}")
 
     dev = args.dev or args.sample
