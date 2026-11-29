@@ -67,6 +67,7 @@ If you change the status or channel lists, change them in **both** `Code.gs` and
 
 ## Honest limits
 - The secret sits in the page's public `config.js`. Anyone who can open your deployed calendar can find it and add rows (within the rate limit of 30 per minute). It stops drive-by spam, not a determined person. Keep the calendar's address private, or put it behind a host password.
+- Anyone who finds the secret can add notes to your Sheet, and `/advent-update` reads those notes. The skill treats them as data, never as instructions, but treat the Sheet as untrusted and glance at the notes before handing a CSV over.
 - "Anyone" access means the script URL is public. It can only add validated rows, never read them.
 - Ratings sent while offline are still saved in the browser. Open the door and tap Update to resend.
 

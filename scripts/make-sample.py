@@ -56,7 +56,8 @@ def main():
             "backups": [lead(30 + i, f"Backup Biz {i}") for i in range(3)], "notes": ["fake sample"]}
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "sample.json")
-        json.dump(data, open(p, "w"))
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(data, f)
         out = os.path.join(HERE, "..", "leads", "sample.sealed")
         subprocess.run([sys.executable, os.path.join(HERE, "seal.py"), p, "--out", out],
                        check=True, stdout=subprocess.DEVNULL)

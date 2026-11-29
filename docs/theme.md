@@ -31,6 +31,9 @@ Useful hooks: `body` (background), `h1`, `.cell` / `.door` / `.behind` (doors), 
 
 Layout and text come from `site/index.html` and `site/app.js`. A theme can restyle them. Changing the artwork (different doors, a different scene) means editing those files.
 
+## Keep it self-contained
+The page makes no outside requests, and the README promises no tracking. Don't add external fonts, images, `@import url(...)` or any `https://` resource to `theme.css`. Use system fonts and inline or `data:` assets.
+
 ## Checklist
 - Text stays readable: check contrast of light text on the background and on the doors.
 - Doors still look clickable, and locked and unlocked doors look different.

@@ -10,7 +10,7 @@ Usage:
 dist/ holds a static site: upload that folder to any static host, or run scripts/serve.py.
 The sealed file is copied as bytes. It is never opened or printed here.
 """
-import argparse, os, shutil, sys
+import argparse, os, re, shutil, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIST = os.path.join(ROOT, "dist")
@@ -43,6 +43,10 @@ def main():
         page = page.replace(DEV_TAG, "")
     open(os.path.join(DIST, "index.html"), "w", encoding="utf-8").write(page)
     shutil.copyfile(leads, os.path.join(DIST, "leads.sealed"))
+    cfg = open(os.path.join(ROOT, "site", "config.js"), encoding="utf-8").read()
+    if not args.sample and re.search(r"YEAR\s*:\s*new Date", cfg):
+        print("Warning: YEAR in site/config.js follows the current year. After Dec 31 every door would lock and your\n"
+              "saved ratings would seem to vanish. Set it to a number (e.g. YEAR: 2026) and rebuild.", file=sys.stderr)
     print("Built dist/" + (" (testing helpers included; don't deploy this build)" if dev else "") + ".")
 
 

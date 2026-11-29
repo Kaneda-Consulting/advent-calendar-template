@@ -9,3 +9,5 @@ feedback*.json
 .env
 .DS_Store
 .claude/settings.local.json
+__pycache__/
+*.pyc

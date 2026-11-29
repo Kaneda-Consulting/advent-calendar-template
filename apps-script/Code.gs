@@ -44,7 +44,7 @@ function doPost(e) {
       sheet_().appendRow([
         new Date(),                 // server time; the client's clock isn't trusted
         row.day,
-        row.lead_id,
+        safe_(row.lead_id),
         row.rating,
         safe_(row.why),
         row.status,

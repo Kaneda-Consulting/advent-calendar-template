@@ -4,7 +4,7 @@
 
 One researched outreach lead per day, Dec 1–25, behind the doors of an advent calendar. You answer an intake form, Claude researches your leads, and you get a calendar page you can run on your own computer or put on any static host. When a lead gets a bad rating, Claude swaps similar unopened doors for better ones.
 
-It's built for one person (you). There are no accounts, no tracking, and no server you have to run.
+It's built for one person (you). There are no accounts, no tracking, and nothing to host: a tiny local server is included for running it on your own computer.
 
 ## What you need
 
@@ -64,7 +64,7 @@ The secret in `config.js` is visible to anyone who can open your deployed page, 
 
 ## Deploying
 
-`dist/` is a plain static site: `index.html`, `app.js`, `style.css`, `config.js`, `leads.sealed`. Any static host works (Cloudflare Pages, Netlify, an S3 bucket). Avoid GitHub Pages unless the repo is private; see below. Upload the folder, or point the host at `python3 scripts/build.py` with output directory `dist`.
+`dist/` is a plain static site: `index.html`, `app.js`, `style.css`, `theme.css`, `config.js`, `leads.sealed`. Any static host works (Cloudflare Pages, Netlify, an S3 bucket). Avoid GitHub Pages unless the repo is private; see below. **Upload the `dist/` folder itself** (drag and drop, or the host's CLI). Don't connect the host to your git repo and build there: your leads are git-ignored on purpose, so a build from the repo has nothing to seal.
 
 Be aware before you deploy:
 
@@ -85,7 +85,7 @@ The research uses only public information and never logs into or scrapes sites l
 | `CLAUDE.md` | Rules Claude follows here, including keeping the surprise |
 | `playbook/` | How leads are researched, scored, and chosen; who to contact |
 | `intake/template.md` | The intake questions |
-| `scripts/` | `seal.py` (order + seal), `build.py` (make `dist/`), `serve.py` (run locally, save feedback), `swaps.py` (plan and apply swaps without showing lead names), `make-sample.py` (fake leads), `unseal.py` (recovery only) |
+| `scripts/` | `seal.py` (order + seal), `build.py` (make `dist/`), `serve.py` (run locally, save feedback), `swaps.py` (plan and apply swaps without showing lead names), `make-sample.py` (fake leads), `unseal.py` (recovery only; won't overwrite your plaintext), `_util.py` (shared file helpers) |
 | `site/` | The calendar page; `config.js` holds your settings, `theme.css` holds your look |
 | `apps-script/` | Optional Google Sheet feedback collector |
 | `docs/` | Leads format, feedback format, theming, Sheets setup |

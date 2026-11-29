@@ -8,7 +8,7 @@ Usage: python3 scripts/serve.py [--port 8765] [--feedback feedback.json]
 - POST /feedback takes one JSON record (see docs/feedback-format.md), keeps the newest per lead_id.
 Set FEEDBACK_URL to "/feedback" in site/config.js to use it.
 """
-import argparse, json, os, sys, tempfile, threading
+import argparse, json, os, shutil, sys, tempfile, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -54,7 +54,7 @@ def clean(d):
             "sentAt": sent if isinstance(sent, str) and len(sent) <= 40 else ""}
 
 
-def make_handler(feedback_path):
+def make_handler(feedback_path, allowed_hosts):
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=DIST, **kw)
@@ -74,7 +74,24 @@ def make_handler(feedback_path):
             self.end_headers()
             self.wfile.write(body)
 
+        def _host_ok(self):
+            # Only answer to this computer's own address. A malicious site that tricks the browser into
+            # sending requests here (DNS rebinding) arrives with a different Host header.
+            return (self.headers.get("Host") or "").lower() in allowed_hosts
+
+        def do_GET(self):
+            if not self._host_ok():
+                return self._reply(False, 403)
+            super().do_GET()
+
+        def do_HEAD(self):
+            if not self._host_ok():
+                return self._reply(False, 403)
+            super().do_HEAD()
+
         def do_POST(self):
+            if not self._host_ok():
+                return self._reply(False, 403)
             if self.path != "/feedback":
                 return self._reply(False, 404)
             # Only accept posts from the page this server itself serves.
@@ -95,9 +112,17 @@ def make_handler(feedback_path):
                 return self._reply(False, 400)
             with LOCK:
                 try:
-                    data = json.load(open(feedback_path, encoding="utf-8"))
+                    with open(feedback_path, encoding="utf-8") as f:
+                        data = json.load(f)
                     items = [r for r in data.get("feedback", []) if r.get("lead_id") != rec["lead_id"]]
+                except FileNotFoundError:
+                    items = []
                 except (OSError, ValueError, AttributeError):
+                    # Unreadable or corrupt: keep a copy before starting a fresh file, so nothing is lost silently.
+                    try:
+                        shutil.copyfile(feedback_path, feedback_path + ".corrupt")
+                    except OSError:
+                        pass
                     items = []
                 items.append(rec)
                 items.sort(key=lambda r: r["day"])
@@ -117,7 +142,10 @@ def main():
     args = ap.parse_args()
     if not os.path.isdir(DIST):
         sys.exit("No dist/ folder yet. Run: python3 scripts/build.py")
-    srv = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(args.feedback))
+    hosts = {f"localhost:{args.port}", f"127.0.0.1:{args.port}"}
+    if args.port == 80:  # browsers leave the port out of the Host header on port 80
+        hosts |= {"localhost", "127.0.0.1"}
+    srv = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(args.feedback, hosts))
     print(f"Calendar:  http://localhost:{args.port}/")
     print(f"Feedback:  {os.path.relpath(args.feedback)} (when FEEDBACK_URL is \"/feedback\" in site/config.js)")
     print("Press Ctrl+C to stop.")

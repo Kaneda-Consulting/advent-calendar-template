@@ -16,9 +16,11 @@ apply  swaps each DAY's lead for backup number BACKUP (numbers as printed by `pl
        accepts days that have already opened (used by /advent-reframe, at the user's request).
 Then run: python3 scripts/seal.py research/plain.json  and  python3 scripts/build.py
 
-A door counts as opened once its date has passed (or is today). Only later days are ever swapped.
+A door counts as opened once its date has passed (or is today), by this computer's date unless you pass --today.
+Only later days are ever swapped.
 """
-import csv, datetime, json, os, shutil, sys
+import csv, datetime, os, shutil, sys
+from _util import read_json, write_json_atomic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_PLAIN = os.path.join(HERE, "..", "research", "plain.json")
@@ -45,7 +47,7 @@ def load_feedback(path):
     if path.lower().endswith(".csv"):
         rows = list(csv.DictReader(open(path, encoding="utf-8-sig")))
     else:
-        data = json.load(open(path, encoding="utf-8"))
+        data = read_json(path)
         rows = data.get("feedback", []) if isinstance(data, dict) else data
     latest = {}
     for i, r in enumerate(rows):
@@ -61,17 +63,26 @@ def load_feedback(path):
     return latest
 
 
+def require_days(plain):
+    if not isinstance(plain, dict) or not isinstance(plain.get("leads"), list):
+        sys.exit("This plaintext isn't a valid leads file (expected an object with a \"leads\" list).")
+    if not all(isinstance(l.get("day"), int) for l in plain.get("leads", [])):
+        sys.exit("This plaintext has no door days yet. Run: python3 scripts/seal.py research/plain.json (it records each day), then try again.")
+
+
 def tags_of(lead):
     return set(lead.get("tags", [])) | {"cat:" + lead["door_category"]}
 
 
 def plan(fb_path):
-    plain = json.load(open(arg("--plain", DEFAULT_PLAIN)))
+    plain = read_json(arg("--plain", DEFAULT_PLAIN))
+    require_days(plain)
     year = plain.get("year", datetime.date.today().year)
     leads = {l["id"]: l for l in plain["leads"]}
     closed_through = unopened_after(today_date(), year)
     fb = {k: v for k, v in load_feedback(fb_path).items() if k in leads}
-    print(f"Feedback on {len(fb)} current doors. Doors up to day {closed_through} count as opened; later days can be swapped.")
+    print(f"Using this computer's date, {today_date().isoformat()}. Feedback on {len(fb)} current doors. "
+          f"Doors up to day {closed_through} count as opened; later days can be swapped.")
     good = set().union(*[tags_of(leads[k]) for k, v in fb.items() if v["rating"] >= HIGH] or [set()])
     lows = sorted((v for v in fb.values() if v["rating"] <= LOW), key=lambda v: v["day"])
     if not lows:
@@ -110,17 +121,23 @@ def plan(fb_path):
 
 def apply():
     path = arg("--plain", DEFAULT_PLAIN)
-    plain = json.load(open(path))
+    plain = read_json(path)
+    require_days(plain)
     year = plain.get("year", datetime.date.today().year)
     closed_through = unopened_after(today_date(), year)
     pairs = [a.split(":") for i, a in enumerate(sys.argv) if i and sys.argv[i - 1] == "--swap"]
     if not pairs: sys.exit("Give at least one --swap DAY:BACKUP")
     backups = plain.get("backups", [])
     days, idxs = set(), set()
-    for d, i in pairs:
-        d, i = int(d), int(i)
+    for pair in pairs:
+        try:
+            d, i = (int(x) for x in pair)
+        except ValueError:
+            sys.exit("Use --swap DAY:BACKUP with whole numbers, for example --swap 14:2")
+        if len(pair) != 2: sys.exit("Use --swap DAY:BACKUP, for example --swap 14:2")
         if d <= closed_through: sys.exit(f"Day {d} is already open (today counts as open). Not swapping it.")
         if d in days or i in idxs: sys.exit("Each day and each backup can be used once.")
+        if not any(l.get("day") == d for l in plain["leads"]): sys.exit(f"No door on day {d}.")
         if not (0 <= i < len(backups)): sys.exit(f"No backup #{i}.")
         days.add(d); idxs.add(i)
     shutil.copyfile(path, path + ".bak")
@@ -132,13 +149,14 @@ def apply():
         plain["leads"][pos] = inc
         log.append({"date": today, "day": d, "out": out["id"], "in": inc["id"], "reason": "rated 1-2 on a door sharing tags"})
     plain["backups"] = [b for i, b in enumerate(backups) if i not in idxs]
-    json.dump(plain, open(path, "w"), indent=1, ensure_ascii=False)
+    write_json_atomic(path, plain)
     print(f"Swapped {len(pairs)} door(s) (days {sorted(days)}); {len(plain['backups'])} backups left. Backup copy: {path}.bak")
 
 
 def reframe():
     path = arg("--plain", DEFAULT_PLAIN)
-    plain = json.load(open(path))
+    plain = read_json(path)
+    require_days(plain)
     year = plain.get("year", datetime.date.today().year)
     closed_through = unopened_after(today_date(), year)
     days = [int(a) for i, a in enumerate(sys.argv) if i and sys.argv[i - 1] == "--day"]
@@ -159,7 +177,7 @@ def reframe():
                     "id": by_day[d]["id"],
                     "reason": "rewrote the angle as discovery at the user's request" if opened_mode
                               else "need unclear; kept the lead, rewrote the angle as discovery"})
-    json.dump(plain, open(path, "w"), indent=1, ensure_ascii=False)
+    write_json_atomic(path, plain)
     print(f"Logged a reframe for day(s) {sorted(days)}. Backup copy: {path}.bak. Now rewrite why/pitch/opening_angle for those doors.")
 
 

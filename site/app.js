@@ -14,11 +14,20 @@ const PREFIX = `advent:${YEAR}:`;
 const leadsUrl = () => "leads.sealed";
 
 // ---- Dates: "today" in the configured time zone (or the device's) as a number, e.g. 20261203 ----
+// A mistyped TIMEZONE in config.js would make Intl throw and leave the page blank, so fall back to the
+// device's own time zone and say so on the page.
+let tzValid = true;
+const dateFormat = (() => {
+  const opts = { year: "numeric", month: "2-digit", day: "2-digit" };
+  if (TIMEZONE) {
+    try { return new Intl.DateTimeFormat("en-CA", { ...opts, timeZone: TIMEZONE }); }
+    catch { tzValid = false; }
+  }
+  return new Intl.DateTimeFormat("en-CA", opts);
+})();
 function todayNum() {
   if (DEV.today) return DEV.today;
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIMEZONE || undefined, year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(new Date());
+  const parts = dateFormat.formatToParts(new Date());
   const get = (t) => parts.find((p) => p.type === t).value;
   return Number(get("year") + get("month") + get("day"));
 }
@@ -457,7 +466,8 @@ if (COMPANY) {
 // ---- Boot ---------------------------------------------------------------------------------------
 startSnow();
 {
-  $("fineprint").textContent += ` Doors open at midnight ${TIMEZONE ? `in ${TIMEZONE}` : "in your time zone"}.`;
+  $("fineprint").textContent += ` Doors open at midnight ${TIMEZONE && tzValid ? `in ${TIMEZONE}` : "in your time zone"}.`;
+  if (!tzValid) showMessage(`TIMEZONE "${TIMEZONE}" in site/config.js isn't a valid time zone name, so your device's time zone is being used. Example: "America/New_York".`);
   buildCalendar();
   if (DEV.onBoot) DEV.onBoot({ rebuild: buildCalendar, message: showMessage, prefix: PREFIX });
   const today = todayNum();
