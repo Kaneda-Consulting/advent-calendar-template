@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /advent-reframe
 
-Keep a lead, but rewrite how to approach it, for a door the user has already opened. Example: `/advent-reframe 12` or `/advent-reframe 12 they already have an AI lead, so ask about support`.
+Keep a lead, but rewrite how to approach it, for a door the user has already opened. Usage: `/advent-reframe <door number>`, optionally followed by a note. For door 12 that is `/advent-reframe 12`, or `/advent-reframe 12 they already have an AI lead, so ask about support`.
 
 ## Rules that never bend
 

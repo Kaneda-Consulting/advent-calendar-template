@@ -21,7 +21,8 @@ It's built for one person (you). There are no accounts, no tracking, and no serv
 3. Claude researches, checks quality, seals 25 doors, designs your theme from your answers to the "Make it yours" questions, and builds the site into `dist/`.
 4. Start it: `python3 scripts/serve.py`, then open <http://localhost:8765>. Or upload `dist/` to a static host (see "Deploying").
 5. Open a door each day. Rate each lead on the form under its dossier.
-6. When a lead is a bad fit, run `/advent-update`. To change the approach on one door you've already opened, run `/advent-reframe 12` (the door number). For similar unopened doors it either swaps in a better backup, or, if the problem was an unclear need rather than the company, keeps the lead and rewrites the pitch as a discovery approach.
+6. When a lead is a bad fit, run `/advent-update`. For similar unopened doors it either swaps in a better backup, or, if the problem was an unclear need rather than the company, keeps the lead and rewrites the pitch as a discovery approach.
+7. To change the approach on a door you've already opened, run `/advent-reframe <door number>`, replacing `<door number>` with the door (1–25), for example `/advent-reframe 7` for door 7. You can add a note after it about what you want changed.
 
 > Claude never shows you the leads in chat. The surprise is the point. Open the doors on the calendar.
 
