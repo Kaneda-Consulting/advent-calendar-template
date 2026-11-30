@@ -6,6 +6,8 @@ One researched outreach lead per day, Dec 1–25, behind the doors of an advent 
 
 It's built for one person (you). There are no accounts, no tracking, and nothing to host: a tiny local server is included for running it on your own computer.
 
+**Want help setting this up yourself? Reach out to us for options!**
+
 ## What you need
 
 - [Claude Code](https://claude.com/claude-code) with web search available (the research step searches the web)
