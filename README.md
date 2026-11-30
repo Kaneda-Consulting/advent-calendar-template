@@ -92,6 +92,9 @@ The research uses only public information and never logs into or scrapes sites l
 
 Your own files (`intake/<you>.md`, `research/`, `leads/`, `dist/`, `feedback.json`) are created on your machine and never committed.
 
+## Disclaimer
+This is a personal project, not production software. It's been tested and built with security in mind, but only for a handful of people with private links. Scaling it up or making it public could open up risks this code doesn't currently cover. Use at your own risk.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
