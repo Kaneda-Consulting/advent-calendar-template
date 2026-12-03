@@ -6,6 +6,8 @@ One researched outreach lead per day, Dec 1–25, behind the doors of an advent 
 
 It's built for one person (you). There are no accounts, no tracking, and nothing to host: a tiny local server is included for running it on your own computer.
 
+**Want help setting this up yourself? Reach out to us for options!**
+
 ## What you need
 
 - [Claude Code](https://claude.com/claude-code) with web search available (the research step searches the web)
@@ -110,6 +112,9 @@ The research uses only public information and never logs into or scrapes sites l
 | `docs/` | Leads format, feedback format, theming, Sheets setup |
 
 Your own files (`intake/<you>.md`, `research/`, `leads/`, `dist/`, `feedback.json`) are created on your machine and never committed.
+
+## Disclaimer
+This is a personal project, not production software. It's been tested and built with security in mind, but only for a handful of people with private links. Scaling it up or making it public could open up risks this code doesn't currently cover. Use at your own risk.
 
 ## License
 
