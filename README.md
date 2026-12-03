@@ -14,6 +14,26 @@ It's built for one person (you). There are no accounts, no tracking, and nothing
 - A higher web-search limit. A full build takes roughly 300–500 searches and Claude Code caps searches per session, so start it with `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION=600 claude`. If you hit the cap, restart that way and re-run `/advent-build`: your progress is saved and it resumes.
 - About 30 minutes of attention. The research itself uses a fair amount of Claude usage, so run it when you have capacity.
 
+## Skills: what you can do
+
+Run these inside Claude Code in this folder. None of them ever show you lead names in chat.
+
+| Skill | Use it to | Works on | Example |
+| --- | --- | --- | --- |
+| `/advent-build` | Create the whole calendar: intake questions, research, 25 sealed doors, theme, and the built site. Resumes if it was stopped. | Everything (run once) | `/advent-build` or `/advent-build my-answers.md` |
+| `/advent-update` | Fix doors after bad ratings. Reads your feedback, finds unopened doors that look like the lead you rated 1–2, then either keeps the lead and rewrites the pitch (need was unclear) or swaps in a better backup. | Unopened doors, several at once | `/advent-update` or `/advent-update feedback.json` |
+| `/advent-reframe` | Keep a lead but rewrite how to approach it as a discovery pitch. Add a note to steer it. | One door that has **already opened** | `/advent-reframe 7` or `/advent-reframe 7 ask about support instead` |
+| `/advent-redo` | Redo one door using your rating and note on it. It picks the fix: reframe the pitch (calls `/advent-reframe`), refresh an out-of-date lead (checks the company first, then where the contact moved), or swap in a different lead. | One door that has **already opened** (unopened doors are refused) | `/advent-redo 12` |
+
+Which one do I want?
+
+- **Starting out:** `/advent-build`.
+- **Rated a few doors badly and want similar future doors fixed:** `/advent-update`.
+- **A door you opened has the right lead but the wrong pitch:** `/advent-reframe <door>`.
+- **A door you opened is wrong or stale and you want Claude to decide the fix:** `/advent-redo <door>`.
+
+All of them reseal and rebuild for you. Then refresh the page (running locally) or re-upload `dist/` (deployed).
+
 ## Quick start
 
 1. Clone this repo and open it in Claude Code.
@@ -21,8 +41,7 @@ It's built for one person (you). There are no accounts, no tracking, and nothing
 3. Claude researches, checks quality, seals 25 doors, designs your theme from your answers to the "Make it yours" questions, and builds the site into `dist/`.
 4. Start it: `python3 scripts/serve.py`, then open <http://localhost:8765>. Or upload `dist/` to a static host (see "Deploying").
 5. Open a door each day. Rate each lead on the form under its dossier.
-6. When a lead is a bad fit, run `/advent-update`. For similar unopened doors it either swaps in a better backup, or, if the problem was an unclear need rather than the company, keeps the lead and rewrites the pitch as a discovery approach.
-7. To change the approach on a door you've already opened, run `/advent-reframe <door number>`, replacing `<door number>` with the door (1–25), for example `/advent-reframe 7` for door 7. You can add a note after it about what you want changed.
+6. When a lead is a bad fit or needs a new approach, use the skills in the table above (`/advent-update`, `/advent-reframe`, `/advent-redo`).
 
 > Claude never shows you the leads in chat. The surprise is the point. Open the doors on the calendar.
 
@@ -81,7 +100,7 @@ The research uses only public information and never logs into or scrapes sites l
 
 | Path | What it is |
 | --- | --- |
-| `.claude/skills/` | `/advent-build`, `/advent-update`, and `/advent-reframe` |
+| `.claude/skills/` | `/advent-build`, `/advent-update`, `/advent-reframe`, and `/advent-redo` |
 | `CLAUDE.md` | Rules Claude follows here, including keeping the surprise |
 | `playbook/` | How leads are researched, scored, and chosen; who to contact |
 | `intake/template.md` | The intake questions |

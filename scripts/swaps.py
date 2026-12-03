@@ -2,7 +2,7 @@
 """Plan and apply bad-rating swaps WITHOUT printing lead names (keeps the surprise).
 
   python3 scripts/swaps.py plan  <feedback.json|feedback.csv> [--plain research/plain.json] [--today YYYY-MM-DD]
-  python3 scripts/swaps.py apply --swap DAY:BACKUP [--swap DAY:BACKUP ...] [--plain research/plain.json] [--today YYYY-MM-DD]
+  python3 scripts/swaps.py apply --swap DAY:BACKUP [--swap DAY:BACKUP ...] [--open] [--plain research/plain.json] [--today YYYY-MM-DD]
   python3 scripts/swaps.py reframe --day N [--day M ...] [--open] [--plain research/plain.json] [--today YYYY-MM-DD]
 
 plan   reads feedback (formats: docs/feedback-format.md), finds ratings of 1-2, and prints only day numbers,
@@ -10,10 +10,12 @@ plan   reads feedback (formats: docs/feedback-format.md), finds ratings of 1-2, 
        (by number) could replace them. The reason text is the person's own note about a door they already opened.
 apply  swaps each DAY's lead for backup number BACKUP (numbers as printed by `plan`, all relative to the
        current backup list), logs it in swaps_log, saves a .bak copy, and rewrites the plaintext file.
+       With --open it does the opposite check: it only accepts days that have already opened (used by /advent-redo).
        reframe  for doors that should KEEP their lead but get a new pitch angle: checks each day is still unopened, saves a
        .bak copy, and logs it in swaps_log. It does not edit the lead; a subagent rewrites why/pitch/opening_angle
        afterward (see .claude/skills/advent-update/SKILL.md). With --open it does the opposite check: it only
        accepts days that have already opened (used by /advent-reframe, at the user's request).
+check-open  --day N: read-only; exits with an error unless door N has already opened (used by /advent-redo).
 Then run: python3 scripts/seal.py research/plain.json  and  python3 scripts/build.py
 
 A door counts as opened once its date has passed (or is today), by this computer's date unless you pass --today.
@@ -127,6 +129,7 @@ def apply():
     closed_through = unopened_after(today_date(), year)
     pairs = [a.split(":") for i, a in enumerate(sys.argv) if i and sys.argv[i - 1] == "--swap"]
     if not pairs: sys.exit("Give at least one --swap DAY:BACKUP")
+    opened_mode = "--open" in sys.argv
     backups = plain.get("backups", [])
     days, idxs = set(), set()
     for pair in pairs:
@@ -135,7 +138,9 @@ def apply():
         except ValueError:
             sys.exit("Use --swap DAY:BACKUP with whole numbers, for example --swap 14:2")
         if len(pair) != 2: sys.exit("Use --swap DAY:BACKUP, for example --swap 14:2")
-        if d <= closed_through: sys.exit(f"Day {d} is already open (today counts as open). Not swapping it.")
+        if opened_mode and d > closed_through:
+            sys.exit(f"Door {d} hasn't opened yet (it opens Dec {d}). --open only works on doors that have opened.")
+        if not opened_mode and d <= closed_through: sys.exit(f"Day {d} is already open (today counts as open). Not swapping it.")
         if d in days or i in idxs: sys.exit("Each day and each backup can be used once.")
         if not any(l.get("day") == d for l in plain["leads"]): sys.exit(f"No door on day {d}.")
         if not (0 <= i < len(backups)): sys.exit(f"No backup #{i}.")
@@ -147,7 +152,8 @@ def apply():
         pos = next(k for k, l in enumerate(plain["leads"]) if l["day"] == d)
         out, inc = plain["leads"][pos], dict(backups[i], day=d)
         plain["leads"][pos] = inc
-        log.append({"date": today, "day": d, "out": out["id"], "in": inc["id"], "reason": "rated 1-2 on a door sharing tags"})
+        log.append({"date": today, "day": d, "out": out["id"], "in": inc["id"], "type": "swap-opened" if opened_mode else "swap",
+                    "reason": "replaced at the user's request" if opened_mode else "rated 1-2 on a door sharing tags"})
     plain["backups"] = [b for i, b in enumerate(backups) if i not in idxs]
     write_json_atomic(path, plain)
     print(f"Swapped {len(pairs)} door(s) (days {sorted(days)}); {len(plain['backups'])} backups left. Backup copy: {path}.bak")
@@ -181,9 +187,26 @@ def reframe():
     print(f"Logged a reframe for day(s) {sorted(days)}. Backup copy: {path}.bak. Now rewrite why/pitch/opening_angle for those doors.")
 
 
+def check_open():
+    path = arg("--plain", DEFAULT_PLAIN)
+    plain = read_json(path)
+    require_days(plain)
+    year = plain.get("year", datetime.date.today().year)
+    closed_through = unopened_after(today_date(), year)
+    try:
+        d = int(arg("--day", ""))
+    except ValueError:
+        sys.exit("Give --day N (a whole number)")
+    if not any(l.get("day") == d for l in plain["leads"]): sys.exit(f"No door on day {d}.")
+    if d > closed_through:
+        sys.exit(f"Door {d} hasn't opened yet (it opens Dec {d}). Redo only works on doors that have opened.")
+    print(f"Door {d} has opened.")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "plan" and len(sys.argv) > 2: plan(sys.argv[2])
     elif cmd == "apply": apply()
     elif cmd == "reframe": reframe()
+    elif cmd == "check-open": check_open()
     else: sys.exit(__doc__)
