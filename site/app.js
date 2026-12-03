@@ -414,7 +414,19 @@ function buildFeedback(day, lead) {
   });
   return form;
 }
-dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+// Close on a backdrop click only: the press and the release must both land outside the panel.
+// (A click "on the dialog" also fires for its scrollbar, and for a text selection that starts
+// in the textarea and ends past the panel's edge; neither should throw away what's being typed.)
+const outsidePanel = (e) => {
+  const r = dialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+let pressedOnBackdrop = false;
+dialog.addEventListener("pointerdown", (e) => { pressedOnBackdrop = e.target === dialog && outsidePanel(e); });
+dialog.addEventListener("click", (e) => {
+  if (pressedOnBackdrop && e.target === dialog && outsidePanel(e)) dialog.close();
+  pressedOnBackdrop = false;
+});
 
 // ---- Export: download every saved rating on this device as feedback.json -----------------------
 $("export").addEventListener("click", () => {
